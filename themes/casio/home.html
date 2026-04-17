@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+:root {
+  --lcd-bg:  #d2c87a;
+  --lcd-on:  #1c1c1c;
+  --lcd-off: rgba(0,0,0,0.07);
+  --blue:    #1558b0;
+  --wr-red:  #c03010;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 1170px;
+  height: 2532px;
+  background: #050505;
+  overflow: hidden;
+}
+
+.screen {
+  width: 1170px;
+  height: 2532px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* watch scaled down, pinned to top — leaves icon grid area free */
+.watch-anchor {
+  position: absolute;
+  top: 60px;
+  transform: scale(0.65);
+  transform-origin: top center;
+}
+
+/* ── Watch case ── */
+.watch-case {
+  position: relative;
+  width: 960px;
+  height: 780px;
+  background: radial-gradient(ellipse at 30% 20%, #272727 0%, #111 50%, #0d0d0d 100%);
+  border-radius: 42px;
+  box-shadow:
+    0 0 0 2px #2e2e2e,
+    0 0 0 6px #080808,
+    0 80px 160px rgba(0,0,0,0.98),
+    0 30px 70px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    inset 0 -2px 0 rgba(0,0,0,0.6);
+}
+
+.case-header {
+  position: absolute;
+  top: 22px;
+  left: 62px; right: 62px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.casio-label {
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 44px;
+  letter-spacing: 10px;
+  color: #fff;
+  text-indent: 10px;
+}
+.model-name {
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: 4px;
+  color: #f5c842;
+}
+
+.top-buttons {
+  position: absolute;
+  top: -22px; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 115px;
+}
+.top-btn {
+  width: 56px; height: 24px;
+  background: linear-gradient(to bottom, #2e2e2e, #111);
+  border-radius: 5px 5px 0 0;
+}
+
+.right-buttons {
+  position: absolute;
+  right: -28px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 24px;
+}
+.right-btn {
+  width: 30px; height: 68px;
+  background: linear-gradient(to right, #0d0d0d, #2a2a2a, #0d0d0d);
+  border-radius: 0 8px 8px 0;
+  box-shadow: 4px 0 10px rgba(0,0,0,0.7);
+}
+
+.left-btn {
+  position: absolute;
+  left: -28px; top: 50%;
+  transform: translateY(-50%);
+  width: 30px; height: 68px;
+  background: linear-gradient(to left, #0d0d0d, #2a2a2a, #0d0d0d);
+  border-radius: 8px 0 0 8px;
+  box-shadow: -4px 0 10px rgba(0,0,0,0.7);
+}
+
+.blue-bezel {
+  position: absolute;
+  top: 78px; left: 46px; right: 46px; bottom: 46px;
+  background: var(--blue);
+  border-radius: 18px;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+}
+
+.bezel-top {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.alarm-chrono {
+  font-family: Arial, sans-serif;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 6px;
+  color: rgba(255,255,255,0.94);
+  text-indent: 6px;
+}
+
+.bezel-bottom {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+.water-lbl, .resist-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 5px;
+  color: rgba(255,255,255,0.92);
+}
+
+.lcd {
+  flex: 1;
+  margin: 0 14px;
+  background: var(--lcd-bg);
+  border-radius: 8px;
+  padding: 16px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.1);
+}
+
+.lcd::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,0,0,0.018) 3px, rgba(0,0,0,0.018) 4px
+  );
+  pointer-events: none; z-index: 3;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 84px;
+}
+.top-left { display: flex; align-items: center; gap: 18px; }
+
+.light-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  color: var(--lcd-on);
+  opacity: 0.65;
+  letter-spacing: 1px;
+  display: flex; align-items: center; gap: 3px;
+}
+.red-arrow { color: #bf3a10; font-size: 22px; line-height: 1; }
+
+.sdigit {
+  position: relative;
+  width: 36px; height: 64px;
+  flex-shrink: 0;
+}
+.seg {
+  position: absolute;
+  background: var(--lcd-off);
+  border-radius: 2px;
+}
+.seg.on { background: var(--lcd-on); }
+
+.sdigit .seg-a { top: 1px;  left: 6px;  width: 24px; height: 7px; }
+.sdigit .seg-g { top: 29px; left: 6px;  width: 24px; height: 7px; }
+.sdigit .seg-d { top: 57px; left: 6px;  width: 24px; height: 7px; }
+.sdigit .seg-f { top: 8px;  left: 1px;  width: 7px;  height: 20px; }
+.sdigit .seg-b { top: 8px;  right: 1px; width: 7px;  height: 20px; }
+.sdigit .seg-e { top: 36px; left: 1px;  width: 7px;  height: 20px; }
+.sdigit .seg-c { top: 36px; right: 1px; width: 7px;  height: 20px; }
+
+.day-pair { display: flex; gap: 4px; }
+
+.battery { display: flex; align-items: center; gap: 2px; opacity: 0.7; }
+.bat-body {
+  width: 28px; height: 14px;
+  border: 2px solid var(--lcd-on);
+  border-radius: 3px;
+  display: flex; align-items: center;
+  padding: 2px 3px; gap: 2px;
+}
+.bat-bar { width: 5px; height: 100%; background: var(--lcd-on); border-radius: 1px; }
+.bat-nub { width: 4px; height: 8px; background: var(--lcd-on); border-radius: 0 2px 2px 0; }
+
+.ind-text {
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  color: var(--lcd-on);
+  opacity: 0.65;
+  letter-spacing: 1px;
+}
+
+.top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.seg-box {
+  display: flex; align-items: center; gap: 6px;
+  border: 2px solid rgba(0,0,0,0.18);
+  border-radius: 4px;
+  padding: 4px 8px 4px 6px;
+  background: rgba(0,0,0,0.04);
+}
+.box-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--lcd-on);
+  opacity: 0.5;
+}
+.seg-pair { display: flex; gap: 4px; }
+
+.time-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.digit {
+  position: relative;
+  width: 104px; height: 188px;
+  flex-shrink: 0;
+}
+.digit .seg-a { top: 4px;  left: 13px; width: 78px; height: 14px; border-radius: 5px; }
+.digit .seg-g { top: 91px; left: 13px; width: 78px; height: 14px; border-radius: 5px; }
+.digit .seg-d { top: 178px;left: 13px; width: 78px; height: 14px; border-radius: 5px; }
+.digit .seg-f { top: 18px; left: 2px;  width: 13px; height: 70px; border-radius: 5px; }
+.digit .seg-b { top: 18px; right: 2px; width: 13px; height: 70px; border-radius: 5px; }
+.digit .seg-e { top: 105px;left: 2px;  width: 13px; height: 70px; border-radius: 5px; }
+.digit .seg-c { top: 105px;right: 2px; width: 13px; height: 70px; border-radius: 5px; }
+
+.large-pair { display: flex; gap: 10px; }
+
+.colon { display: flex; flex-direction: column; gap: 34px; padding-bottom: 10px; }
+.colon-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--lcd-on); }
+
+.bottom-row {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mode-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+  color: var(--lcd-on);
+  opacity: 0.6;
+  letter-spacing: 1px;
+  display: flex; align-items: center; gap: 3px;
+}
+.alarm-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  color: var(--lcd-on);
+  opacity: 0.6;
+  letter-spacing: 1px;
+}
+.wr-badge {
+  background: var(--wr-red);
+  color: #fff;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 2px;
+  padding: 5px 14px;
+  border-radius: 4px;
+  text-indent: 2px;
+}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="watch-anchor">
+    <div class="watch-case">
+      <div class="case-header">
+        <span class="casio-label">CASIO</span>
+        <span class="model-name">F-91W</span>
+      </div>
+      <div class="top-buttons">
+        <div class="top-btn"></div>
+        <div class="top-btn"></div>
+      </div>
+      <div class="left-btn"></div>
+      <div class="right-buttons">
+        <div class="right-btn"></div>
+        <div class="right-btn"></div>
+      </div>
+      <div class="blue-bezel">
+        <div class="bezel-top">
+          <span class="alarm-chrono">ALARM CHRONOGRAPH</span>
+        </div>
+        <div class="lcd">
+          <div class="top-row">
+            <div class="top-left">
+              <div class="light-lbl"><span class="red-arrow">←</span>LIGHT</div>
+              <div class="day-pair" id="day-seg"></div>
+              <div class="battery">
+                <div class="bat-body">
+                  <div class="bat-bar"></div>
+                  <div class="bat-bar"></div>
+                  <div class="bat-bar"></div>
+                </div>
+                <div class="bat-nub"></div>
+              </div>
+              <span class="ind-text">24H</span>
+            </div>
+            <div class="top-right">
+              <div class="seg-box">
+                <span class="box-lbl">DATE</span>
+                <div class="seg-pair" id="date-seg"></div>
+              </div>
+              <div class="seg-box">
+                <span class="box-lbl">SEC</span>
+                <div class="seg-pair" id="sec-seg"></div>
+              </div>
+            </div>
+          </div>
+          <div class="time-row">
+            <div class="large-pair" id="hours"></div>
+            <div class="colon">
+              <div class="colon-dot"></div>
+              <div class="colon-dot"></div>
+            </div>
+            <div class="large-pair" id="minutes"></div>
+          </div>
+          <div class="bottom-row">
+            <div class="mode-lbl"><span class="red-arrow">←</span>MODE</div>
+            <div class="alarm-lbl">ALARM ON·OFF/24HR</div>
+            <div class="wr-badge">WR</div>
+          </div>
+        </div>
+        <div class="bezel-bottom">
+          <span class="water-lbl">WATER</span>
+          <span class="resist-lbl">RESIST</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SEG = {
+  0:['a','b','c','d','e','f'], 1:['b','c'],
+  2:['a','b','d','e','g'],     3:['a','b','c','d','g'],
+  4:['b','c','f','g'],         5:['a','c','d','f','g'],
+  6:['a','c','d','e','f','g'], 7:['a','b','c'],
+  8:['a','b','c','d','e','f','g'], 9:['a','b','c','d','f','g'],
+  'S':['a','c','d','f','g'], 'U':['b','c','d','e','f'],
+  'M':['a','b','c','e','f'], 'O':['a','b','c','d','e','f'],
+  'T':['a','e','f','g'],     'H':['b','c','e','f','g'],
+  'F':['a','e','f','g'],     'A':['a','b','c','e','f','g'],
+  'n':['c','e','g'],         'r':['e','g'],
+};
+const DAYS = ['SU','MO','TU','WE','TH','FR','SA'];
+
+function mkDigit(cls) {
+  const d = document.createElement('div');
+  d.className = cls;
+  ['a','b','c','d','e','f','g'].forEach(s => {
+    const el = document.createElement('div');
+    el.className = `seg seg-${s}`;
+    d.appendChild(el);
+  });
+  return d;
+}
+
+function setVal(el, v) {
+  const on = SEG[v] || [];
+  el.querySelectorAll('.seg').forEach(seg => {
+    const l = seg.className.split('seg-').pop().trim();
+    seg.classList.toggle('on', on.includes(l));
+  });
+}
+
+function renderPair(id, val, cls) {
+  const c = document.getElementById(id);
+  if (!c._ok) { c.innerHTML=''; c.appendChild(mkDigit(cls)); c.appendChild(mkDigit(cls)); c._ok=true; }
+  setVal(c.children[0], Math.floor(val/10));
+  setVal(c.children[1], val%10);
+}
+
+function renderStr(id, str, cls) {
+  const c = document.getElementById(id);
+  if (!c._ok) { c.innerHTML=''; c.appendChild(mkDigit(cls)); c.appendChild(mkDigit(cls)); c._ok=true; }
+  setVal(c.children[0], str[0]);
+  setVal(c.children[1], str[1]);
+}
+
+function tick() {
+  const n = new Date();
+  let h = n.getHours() % 12 || 12;
+  renderPair('hours',    h,             'digit');
+  renderPair('minutes',  n.getMinutes(),'digit');
+  renderPair('date-seg', n.getDate(),   'sdigit');
+  renderPair('sec-seg',  n.getSeconds(),'sdigit');
+  renderStr ('day-seg',  DAYS[n.getDay()], 'sdigit');
+}
+
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
